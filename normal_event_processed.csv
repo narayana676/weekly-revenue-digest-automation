@@ -1,0 +1,4 @@
+invoice_id,customer,amount,date,status
+N001,Ravi,5000.0,2026-12-08,PAID
+N002,Kiran,10000.0,2026-12-09,PAID
+N003,Priya,3000.0,2026-12-10,PAID

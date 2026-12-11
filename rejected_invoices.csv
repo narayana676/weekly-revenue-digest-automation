@@ -1,0 +1,6 @@
+invoice_id,customer,reason
+INV004,Arjun,Amount must be greater than zero
+INV001,Ravi,Duplicate invoice ID
+INV007,nan,Missing customer name
+INV008,Sita,Invalid invoice amount
+INV010,Anu,Unsupported invoice status

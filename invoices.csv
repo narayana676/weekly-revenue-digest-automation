@@ -1,0 +1,11 @@
+invoice_id,customer,amount,date,status
+INV001,Ravi,5000,2026-12-08,Paid
+INV002,Kiran,10000,2026-12-09,Paid
+INV003,Priya,3000,2026-12-10,Paid
+INV004,Arjun,-500,2026-12-11,Paid
+INV001,Ravi,5000,2026-12-08,Paid
+INV006,Meena,7000,2026-12-12,Pending
+INV007,,2500,2026-12-12,Paid
+INV008,Sita,invalid,2026-12-12,Paid
+INV009,Ramesh,4000,2026-12-20,Paid
+INV010,Anu,2000,2026-12-11,Unknown

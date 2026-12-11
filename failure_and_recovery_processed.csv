@@ -1,0 +1,4 @@
+invoice_id,customer,amount,date,status
+F001,Anu,8000.0,2026-12-08,PAID
+F002,Ramesh,6000.0,2026-12-09,PAID
+F003,Sita,2000.0,2026-12-10,PAID

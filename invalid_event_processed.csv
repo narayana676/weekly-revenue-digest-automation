@@ -1,0 +1,3 @@
+invoice_id,customer,amount,date,status
+I001,Arjun,4000.0,2026-12-08,PAID
+I007,Sita,2000.0,2026-12-12,PENDING

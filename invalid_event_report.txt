@@ -1,0 +1,30 @@
+=======================================================
+             WEEKLY REVENUE DIGEST
+=======================================================
+Reporting Period: 2026-12-07 to 2026-12-13
+Report Generated: 2026-12-11 14:06:27.609471
+-------------------------------------------------------
+Total invoices received: 8
+Valid invoices: 2
+Paid invoices: 1
+Pending invoices: 1
+Rejected invoices: 6
+Duplicate invoices: 1
+-------------------------------------------------------
+TOTAL REVENUE: Rs. 4,000.00
+Average paid invoice: Rs. 4,000.00
+-------------------------------------------------------
+CUSTOMER-WISE REVENUE
+Arjun: Rs. 4,000.00
+-------------------------------------------------------
+REJECTED INVOICES
+I002: Amount must be greater than zero
+I003: Missing customer name
+I004: Invalid invoice amount
+I005: Invalid invoice date
+I006: Unsupported invoice status
+I001: Duplicate invoice ID
+-------------------------------------------------------
+PENDING INVOICES
+I007: Rs. 2,000.00
+=======================================================

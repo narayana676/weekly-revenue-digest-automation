@@ -1,0 +1,81 @@
+2026-12-11 14:04:56,311 - INFO - Automation started.
+2026-12-11 14:04:56,323 - INFO - Event started: NORMAL EVENT
+2026-12-11 14:04:56,343 - INFO - Invoice validated: INV001
+2026-12-11 14:04:56,344 - INFO - Invoice validated: INV002
+2026-12-11 14:04:56,349 - INFO - Invoice validated: INV003
+2026-12-11 14:04:56,353 - WARNING - Invoice rejected: INV004 - Amount must be greater than zero
+2026-12-11 14:04:56,353 - WARNING - Duplicate invoice rejected: INV001
+2026-12-11 14:04:56,355 - INFO - Invoice validated: INV006
+2026-12-11 14:04:56,358 - WARNING - Invoice rejected: INV007 - Missing customer name
+2026-12-11 14:04:56,361 - WARNING - Invoice rejected: INV008 - Invalid invoice amount
+2026-12-11 14:04:56,362 - INFO - Invoice validated: INV009
+2026-12-11 14:04:56,366 - WARNING - Invoice rejected: INV010 - Unsupported invoice status
+2026-12-11 14:04:56,366 - INFO - Report generation attempt 1
+2026-12-11 14:04:56,366 - INFO - Report generated successfully.
+2026-12-11 14:04:56,374 - INFO - Human approval pending.
+2026-12-11 14:04:56,374 - INFO - Event completed successfully: NORMAL EVENT
+2026-12-11 14:04:56,377 - INFO - Event started: INVALID EVENT
+2026-12-11 14:04:56,382 - INFO - Invoice validated: INV001
+2026-12-11 14:04:56,385 - INFO - Invoice validated: INV002
+2026-12-11 14:04:56,391 - INFO - Invoice validated: INV003
+2026-12-11 14:04:56,392 - WARNING - Invoice rejected: INV004 - Amount must be greater than zero
+2026-12-11 14:04:56,392 - WARNING - Duplicate invoice rejected: INV001
+2026-12-11 14:04:56,397 - INFO - Invoice validated: INV006
+2026-12-11 14:04:56,400 - WARNING - Invoice rejected: INV007 - Missing customer name
+2026-12-11 14:04:56,401 - WARNING - Invoice rejected: INV008 - Invalid invoice amount
+2026-12-11 14:04:56,404 - INFO - Invoice validated: INV009
+2026-12-11 14:04:56,405 - WARNING - Invoice rejected: INV010 - Unsupported invoice status
+2026-12-11 14:04:56,405 - INFO - Report generation attempt 1
+2026-12-11 14:04:56,406 - INFO - Report generated successfully.
+2026-12-11 14:04:56,410 - INFO - Human approval pending.
+2026-12-11 14:04:56,410 - INFO - Event completed successfully: INVALID EVENT
+2026-12-11 14:04:56,410 - INFO - Event started: FAILURE AND RECOVERY EVENT
+2026-12-11 14:04:56,419 - INFO - Invoice validated: INV001
+2026-12-11 14:04:56,420 - INFO - Invoice validated: INV002
+2026-12-11 14:04:56,423 - INFO - Invoice validated: INV003
+2026-12-11 14:04:56,425 - WARNING - Invoice rejected: INV004 - Amount must be greater than zero
+2026-12-11 14:04:56,430 - WARNING - Duplicate invoice rejected: INV001
+2026-12-11 14:04:56,431 - INFO - Invoice validated: INV006
+2026-12-11 14:04:56,432 - WARNING - Invoice rejected: INV007 - Missing customer name
+2026-12-11 14:04:56,434 - WARNING - Invoice rejected: INV008 - Invalid invoice amount
+2026-12-11 14:04:56,438 - INFO - Invoice validated: INV009
+2026-12-11 14:04:56,440 - WARNING - Invoice rejected: INV010 - Unsupported invoice status
+2026-12-11 14:04:56,441 - INFO - Report generation attempt 1
+2026-12-11 14:04:56,441 - ERROR - Attempt 1 failed: Simulated temporary report service failure
+2026-12-11 14:04:56,441 - INFO - Report generation attempt 2
+2026-12-11 14:04:56,441 - INFO - Report generated successfully.
+2026-12-11 14:04:56,454 - INFO - Human approval pending.
+2026-12-11 14:04:56,454 - INFO - Event completed successfully: FAILURE AND RECOVERY EVENT
+2026-12-11 14:04:56,466 - INFO - Human approval pending.
+2026-12-11 14:06:27,585 - INFO - Starting independent event: NORMAL EVENT
+2026-12-11 14:06:27,588 - INFO - Invoice validated: N001
+2026-12-11 14:06:27,589 - INFO - Invoice validated: N002
+2026-12-11 14:06:27,591 - INFO - Invoice validated: N003
+2026-12-11 14:06:27,591 - INFO - NORMAL EVENT - Attempt 1
+2026-12-11 14:06:27,591 - INFO - NORMAL EVENT - Report generated
+2026-12-11 14:06:27,597 - INFO - Human approval pending.
+2026-12-11 14:06:27,597 - INFO - Event completed: NORMAL EVENT
+2026-12-11 14:06:27,597 - INFO - Starting independent event: INVALID EVENT
+2026-12-11 14:06:27,600 - INFO - Invoice validated: I001
+2026-12-11 14:06:27,601 - WARNING - Invoice rejected: I002 - Amount must be greater than zero
+2026-12-11 14:06:27,602 - WARNING - Invoice rejected: I003 - Missing customer name
+2026-12-11 14:06:27,603 - WARNING - Invoice rejected: I004 - Invalid invoice amount
+2026-12-11 14:06:27,603 - WARNING - Invoice rejected: I005 - Invalid invoice date
+2026-12-11 14:06:27,604 - WARNING - Invoice rejected: I006 - Unsupported invoice status
+2026-12-11 14:06:27,608 - WARNING - Duplicate invoice rejected: I001
+2026-12-11 14:06:27,609 - INFO - Invoice validated: I007
+2026-12-11 14:06:27,609 - INFO - INVALID EVENT - Attempt 1
+2026-12-11 14:06:27,609 - INFO - INVALID EVENT - Report generated
+2026-12-11 14:06:27,617 - INFO - Human approval pending.
+2026-12-11 14:06:27,617 - INFO - Event completed: INVALID EVENT
+2026-12-11 14:06:27,617 - INFO - Starting independent event: FAILURE AND RECOVERY
+2026-12-11 14:06:27,621 - INFO - Invoice validated: F001
+2026-12-11 14:06:27,624 - INFO - Invoice validated: F002
+2026-12-11 14:06:27,625 - INFO - Invoice validated: F003
+2026-12-11 14:06:27,626 - INFO - FAILURE AND RECOVERY - Attempt 1
+2026-12-11 14:06:27,628 - WARNING - FAILURE AND RECOVERY - Attempt 1 failed: Simulated temporary service failure
+2026-12-11 14:06:27,628 - INFO - FAILURE AND RECOVERY - Attempt 2
+2026-12-11 14:06:27,628 - INFO - FAILURE AND RECOVERY - Report generated
+2026-12-11 14:06:27,640 - INFO - Human approval pending.
+2026-12-11 14:06:27,640 - INFO - Event completed: FAILURE AND RECOVERY
+2026-12-11 14:06:27,641 - INFO - Acceptance tests completed. All passed: True

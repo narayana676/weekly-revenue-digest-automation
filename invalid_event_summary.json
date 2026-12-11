@@ -1,0 +1,13 @@
+{
+    "event": "INVALID EVENT",
+    "total_received": 8,
+    "valid_invoices": 2,
+    "rejected_invoices": 6,
+    "duplicate_invoices": 1,
+    "paid_invoices": 1,
+    "pending_invoices": 1,
+    "total_revenue": 4000.0,
+    "average_invoice": 4000.0,
+    "report_generated": true,
+    "approval_status": "PENDING APPROVAL"
+}
