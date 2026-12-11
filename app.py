@@ -1,78 +1,16 @@
 
-import streamlit as st
+from flask import Flask, request, render_template_string
 import pandas as pd
+import math
 import json
-import logging
-from pathlib import Path
-from datetime import date
+from datetime import datetime
 
-st.set_page_config(
-    page_title="Weekly Revenue Digest",
-    page_icon="📊",
-    layout="wide"
-)
+app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 
-# ---------------- CONFIGURATION ----------------
+COLUMNS = ["invoice_id", "customer", "amount", "date", "status"]
 
-OUTPUT = Path("output")
-LOGS = Path("logs")
-
-OUTPUT.mkdir(exist_ok=True)
-LOGS.mkdir(exist_ok=True)
-
-logging.basicConfig(
-    filename=str(LOGS / "automation.log"),
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
-    force=True
-)
-
-logger = logging.getLogger("RevenueDigest")
-
-REQUIRED = [
-    "invoice_id", "customer", "amount", "date", "status"
-]
-
-# ---------------- HEADER ----------------
-
-st.title("📊 Weekly Revenue Digest")
-st.caption("Automated Invoice Processing and Revenue Reporting")
-
-st.info(
-    "Standalone prototype using synthetic invoice data. "
-    "No external company integration is connected."
-)
-
-# ---------------- SIDEBAR ----------------
-
-st.sidebar.title("Automation Controls")
-
-mode = st.sidebar.radio(
-    "Select Input",
-    ["Demo Data", "Upload CSV"]
-)
-
-start_date = st.sidebar.date_input(
-    "Report Start Date",
-    value=date(2026, 12, 7)
-)
-
-end_date = st.sidebar.date_input(
-    "Report End Date",
-    value=date(2026, 12, 13)
-)
-
-if start_date > end_date:
-    st.error("Start date cannot be after end date.")
-    st.stop()
-
-simulate_failure = st.sidebar.checkbox(
-    "Simulate temporary report failure"
-)
-
-# ---------------- INPUT DATA ----------------
-
-demo_data = [
+DEMO = [
     ["INV001", "Ravi", 5000, "2026-12-08", "Paid"],
     ["INV002", "Kiran", 10000, "2026-12-09", "Paid"],
     ["INV003", "Priya", 3000, "2026-12-10", "Paid"],
@@ -83,61 +21,314 @@ demo_data = [
     ["INV008", "Sita", "invalid", "2026-12-12", "Paid"]
 ]
 
-if mode == "Demo Data":
-    df = pd.DataFrame(demo_data, columns=REQUIRED)
-    st.subheader("Synthetic Invoice Dataset")
-    st.dataframe(df, use_container_width=True)
+HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Revenue Digest</title>
+<style>
+* {box-sizing:border-box}
+body {
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#172033;
+    margin:0;
+}
+header {
+    background:#14243d;
+    color:white;
+    padding:30px;
+}
+main {max-width:1150px;margin:auto;padding:24px}
+.panel {
+    background:white;
+    padding:22px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 3px 12px #0000000d;
+    overflow:auto;
+}
+button {
+    background:#2563eb;
+    color:white;
+    border:0;
+    padding:12px 18px;
+    border-radius:7px;
+    cursor:pointer;
+    margin:5px;
+}
+input,select {padding:9px;margin:8px}
+.metrics {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:15px;
+}
+.metric {
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    border-left:5px solid #2563eb;
+}
+.metric h2 {color:#2563eb}
+table {border-collapse:collapse;width:100%}
+td,th {
+    border-bottom:1px solid #ddd;
+    padding:10px;
+    text-align:left;
+}
+th {background:#e2e8f0}
+.success {color:#15803d}
+.error {color:#b91c1c}
+pre {
+    white-space:pre-wrap;
+    background:#eef2f7;
+    padding:15px;
+}
+.bar {
+    background:#2563eb;
+    height:22px;
+    border-radius:4px;
+    margin-bottom:12px;
+}
+small {color:#64748b}
+</style>
+</head>
+<body>
 
-else:
-    uploaded = st.file_uploader(
-        "Upload your invoice CSV",
-        type=["csv"]
-    )
+<header>
+<h1>📊 Weekly Revenue Digest</h1>
+<p>Automated Invoice Processing and Revenue Reporting</p>
+</header>
 
-    if uploaded is None:
-        st.warning("Upload a CSV file to continue.")
-        st.stop()
+<main>
+
+<div class="panel">
+<h2>Automation Controls</h2>
+<p>Standalone prototype using synthetic invoice data.</p>
+
+<form method="POST" enctype="multipart/form-data">
+<label>Input Source:</label>
+<select name="mode">
+<option value="demo">Demo Data</option>
+<option value="upload">Upload CSV</option>
+</select>
+
+<input type="file" name="file" accept=".csv">
+
+<br>
+<label>Start Date:</label>
+<input type="date" name="start" value="{{start}}" required>
+
+<label>End Date:</label>
+<input type="date" name="end" value="{{end}}" required>
+
+<br>
+<label>
+<input type="checkbox" name="failure">
+Simulate temporary report failure
+</label>
+
+<br>
+<button type="submit">▶ Start Weekly Revenue Automation</button>
+</form>
+</div>
+
+{% if error %}
+<div class="panel error">{{error}}</div>
+{% endif %}
+
+{% if result %}
+
+<div class="panel success">
+Automation completed successfully!
+</div>
+
+<div class="metrics">
+<div class="metric">
+Total Revenue
+<h2>₹{{result.revenue}}</h2>
+</div>
+<div class="metric">
+Paid Invoices
+<h2>{{result.paid}}</h2>
+</div>
+<div class="metric">
+Pending Invoices
+<h2>{{result.pending}}</h2>
+</div>
+<div class="metric">
+Rejected Invoices
+<h2>{{result.rejected}}</h2>
+</div>
+</div>
+
+<div class="panel">
+<h2>Customer-wise Revenue</h2>
+{% for name, amount in customers.items() %}
+<p>{{name}} — ₹{{amount}}</p>
+<div class="bar" style="width:{{amount / maximum * 100}}%"></div>
+{% endfor %}
+</div>
+
+<div class="panel">
+<h2>Input Invoices</h2>
+{{source_table | safe}}
+</div>
+
+<div class="panel">
+<h2>Processed Invoices</h2>
+{{valid_table | safe}}
+</div>
+
+<div class="panel">
+<h2>Rejected Invoices</h2>
+{{rejected_table | safe}}
+</div>
+
+<div class="panel">
+<h2>Generated Revenue Report</h2>
+<pre>{{report}}</pre>
+
+<button onclick="downloadFile('report')">
+Download Revenue Report
+</button>
+
+<button onclick="downloadFile('summary')">
+Download Summary JSON
+</button>
+
+<button onclick="downloadFile('rejected')">
+Download Rejected CSV
+</button>
+
+<button onclick="downloadFile('processed')">
+Download Processed CSV
+</button>
+</div>
+
+<div class="panel">
+<h2>Automation Logs</h2>
+<pre>{{logs}}</pre>
+<button onclick="downloadFile('logs')">
+Download Logs
+</button>
+</div>
+
+<div class="panel">
+<h2>Human Approval Gate</h2>
+<label>
+<input type="checkbox" id="approval" onchange="approve()">
+I have reviewed and approve this report.
+</label>
+<p id="approvalStatus">Awaiting human approval.</p>
+<small>Approval is simulated in this browser.
+No external action is performed.</small>
+</div>
+
+<script>
+const files = {{downloads | tojson}};
+
+function downloadFile(key) {
+    const item = files[key];
+    const blob = new Blob([item.content], {
+        type: item.type
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = item.name;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function approve() {
+    const approved =
+        document.getElementById("approval").checked;
+    document.getElementById("approvalStatus").textContent =
+        approved ? "Human approval recorded for this page."
+                 : "Awaiting human approval.";
+}
+</script>
+
+{% endif %}
+
+<p>Weekly Revenue Digest | Python + Pandas + Flask</p>
+</main>
+</body>
+</html>
+"""
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+
+    context = {
+        "result": None,
+        "error": None,
+        "start": "2026-12-07",
+        "end": "2026-12-13"
+    }
+
+    if request.method == "GET":
+        return render_template_string(HTML, **context)
+
+    logs = []
+
+    def log(message):
+        timestamp = datetime.now().isoformat(timespec="seconds")
+        logs.append(f"{timestamp} - {message}")
 
     try:
-        df = pd.read_csv(uploaded)
-    except Exception as error:
-        st.error(f"Unable to read CSV: {error}")
-        st.stop()
+        log("Automation started")
 
-    st.subheader("Uploaded Invoice Dataset")
-    st.dataframe(df, use_container_width=True)
+        start = request.form["start"]
+        end = request.form["end"]
 
-# ---------------- VALIDATION ----------------
+        context.update(start=start, end=end)
 
-def validate_invoices(data):
+        start_date = datetime.strptime(start, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end, "%Y-%m-%d").date()
 
-    missing = [col for col in REQUIRED if col not in data.columns]
+        if start_date > end_date:
+            raise ValueError("Invalid report date range")
 
-    if missing:
-        raise ValueError(
-            "Missing required columns: " + ", ".join(missing)
-        )
+        if request.form.get("mode") == "upload":
+            uploaded = request.files.get("file")
 
-    valid = []
-    rejected = []
-    seen = set()
-    duplicates = []
+            if not uploaded or not uploaded.filename:
+                raise ValueError("Please upload a CSV file")
 
-    for _, row in data.iterrows():
+            df = pd.read_csv(uploaded, dtype=str)
+        else:
+            df = pd.DataFrame(DEMO, columns=COLUMNS)
 
-        invoice_id = str(row["invoice_id"]).strip()
-        customer = str(row["customer"]).strip()
-        errors = []
+        missing = [c for c in COLUMNS if c not in df.columns]
 
-        if not invoice_id or invoice_id.lower() == "nan":
-            errors.append("Missing invoice ID")
+        if missing:
+            raise ValueError(
+                "Missing columns: " + ", ".join(missing)
+            )
 
-        if not customer or customer.lower() == "nan":
-            errors.append("Missing customer name")
+        valid = []
+        rejected = []
+        seen = set()
+        duplicates = 0
 
-        if invoice_id and invoice_id.lower() != "nan":
+        for _, row in df.iterrows():
+
+            invoice_id = str(row["invoice_id"]).strip()
+            customer = str(row["customer"]).strip()
+            status = str(row["status"]).strip().upper()
+            errors = []
+
+            if not invoice_id or invoice_id.lower() == "nan":
+                errors.append("Missing invoice ID")
+
+            if not customer or customer.lower() == "nan":
+                errors.append("Missing customer")
+
             if invoice_id in seen:
-                duplicates.append(invoice_id)
+                duplicates += 1
                 rejected.append({
                     "invoice_id": invoice_id,
                     "customer": customer,
@@ -145,61 +336,48 @@ def validate_invoices(data):
                 })
                 continue
 
-            seen.add(invoice_id)
+            if invoice_id and invoice_id.lower() != "nan":
+                seen.add(invoice_id)
 
-        try:
-            amount = float(row["amount"])
-            if amount <= 0:
-                errors.append("Amount must be positive")
-        except (ValueError, TypeError):
-            amount = 0
-            errors.append("Invalid amount")
+            try:
+                amount = float(row["amount"])
 
-        try:
-            invoice_date = pd.to_datetime(
-                row["date"], errors="raise"
-            ).date()
-        except (ValueError, TypeError):
-            invoice_date = None
-            errors.append("Invalid date")
+                if not math.isfinite(amount) or amount <= 0:
+                    errors.append("Amount must be positive and finite")
 
-        status = str(row["status"]).strip().upper()
+            except (ValueError, TypeError):
+                amount = 0
+                errors.append("Invalid amount")
 
-        if status not in ["PAID", "PENDING"]:
-            errors.append("Invalid payment status")
+            try:
+                invoice_date = pd.to_datetime(
+                    row["date"], errors="raise"
+                ).date()
 
-        if errors:
-            rejected.append({
-                "invoice_id": invoice_id,
-                "customer": customer,
-                "reason": "; ".join(errors)
-            })
-        else:
-            valid.append({
-                "invoice_id": invoice_id,
-                "customer": customer,
-                "amount": amount,
-                "date": invoice_date,
-                "status": status
-            })
+                if pd.isna(invoice_date):
+                    raise ValueError("Missing date")
 
-    return valid, rejected, duplicates
+            except (ValueError, TypeError, OverflowError):
+                invoice_date = None
+                errors.append("Invalid date")
 
+            if status not in ["PAID", "PENDING"]:
+                errors.append("Invalid payment status")
 
-# ---------------- AUTOMATION TRIGGER ----------------
-
-st.divider()
-
-st.subheader("⚙️ Run Automation")
-
-if st.button("▶ Start Weekly Revenue Automation",
-             type="primary",
-             use_container_width=True):
-
-    try:
-        logger.info("Automation started")
-
-        valid, rejected, duplicates = validate_invoices(df)
+            if errors:
+                rejected.append({
+                    "invoice_id": invoice_id,
+                    "customer": customer,
+                    "reason": "; ".join(errors)
+                })
+            else:
+                valid.append({
+                    "invoice_id": invoice_id,
+                    "customer": customer,
+                    "amount": amount,
+                    "date": invoice_date,
+                    "status": status
+                })
 
         weekly = [
             item for item in valid
@@ -217,179 +395,138 @@ if st.button("▶ Start Weekly Revenue Automation",
         ]
 
         revenue = sum(item["amount"] for item in paid)
-
         average = revenue / len(paid) if paid else 0
 
-        customer_revenue = {}
+        customers = {}
 
         for item in paid:
-            customer = item["customer"]
-            customer_revenue[customer] = (
-                customer_revenue.get(customer, 0)
-                + item["amount"]
+            name = item["customer"]
+            customers[name] = (
+                customers.get(name, 0) + item["amount"]
             )
 
-        # ---------------- RETRY LOGIC ----------------
-
-        report_text = (
-            "WEEKLY REVENUE DIGEST\n"
-            "========================\n"
-            f"Period: {start_date} to {end_date}\n"
-            f"Total invoices: {len(df)}\n"
-            f"Valid invoices in period: {len(weekly)}\n"
-            f"Paid invoices: {len(paid)}\n"
-            f"Pending invoices: {len(pending)}\n"
-            f"Rejected invoices: {len(rejected)}\n"
-            f"Duplicate invoices: {len(duplicates)}\n"
-            f"Total revenue: Rs. {revenue:,.2f}\n"
-            f"Average invoice: Rs. {average:,.2f}\n"
-            "\nCUSTOMER REVENUE\n"
-            + "\n".join(
-                f"{name}: Rs. {amount:,.2f}"
-                for name, amount in customer_revenue.items()
-            )
-            + "\n\nREJECTED INVOICES\n"
-            + "\n".join(
-                f"{item['invoice_id']}: {item['reason']}"
-                for item in rejected
-            )
-        )
-
-        success = False
-
-        for attempt in range(1, 4):
-            try:
-                if simulate_failure and attempt == 1:
-                    raise ConnectionError(
-                        "Simulated temporary failure"
-                    )
-
-                (OUTPUT / "revenue_report.txt").write_text(
-                    report_text, encoding="utf-8"
-                )
-
-                success = True
-                logger.info("Report generated on attempt %s", attempt)
-                break
-
-            except Exception as error:
-                logger.warning(
-                    "Attempt %s failed: %s", attempt, error
-                )
-
-        if not success:
-            raise RuntimeError("Report generation failed after retries")
-
-        # ---------------- SAVE OUTPUTS ----------------
-
-        pd.DataFrame(weekly).to_csv(
-            OUTPUT / "processed_invoices.csv", index=False
-        )
-
-        pd.DataFrame(
-            rejected,
-            columns=["invoice_id", "customer", "reason"]
-        ).to_csv(
-            OUTPUT / "rejected_invoices.csv", index=False
-        )
+        log(f"Validated {len(df)} invoices")
+        log(f"Rejected invoices: {len(rejected)}")
+        log(f"Duplicate invoices: {duplicates}")
 
         summary = {
+            "period": f"{start} to {end}",
             "total_invoices": len(df),
             "valid_invoices": len(weekly),
             "paid_invoices": len(paid),
             "pending_invoices": len(pending),
             "rejected_invoices": len(rejected),
-            "duplicate_invoices": len(duplicates),
+            "duplicate_invoices": duplicates,
             "total_revenue": revenue,
             "average_invoice": average,
-            "customer_revenue": customer_revenue
+            "customer_revenue": customers
         }
 
-        with open(OUTPUT / "revenue_summary.json", "w") as file:
-            json.dump(summary, file, indent=4)
-
-        # ---------------- DASHBOARD ----------------
-
-        st.success("Automation completed successfully!")
-
-        col1, col2, col3, col4 = st.columns(4)
-
-        col1.metric("Total Revenue", f"₹{revenue:,.2f}")
-        col2.metric("Paid Invoices", len(paid))
-        col3.metric("Pending Invoices", len(pending))
-        col4.metric("Rejected Invoices", len(rejected))
-
-        st.subheader("Customer-wise Revenue")
-
-        if customer_revenue:
-            chart = pd.DataFrame(
-                list(customer_revenue.items()),
-                columns=["Customer", "Revenue"]
-            ).set_index("Customer")
-
-            st.bar_chart(chart)
-
-        st.subheader("Processed Invoices")
-        st.dataframe(
-            pd.DataFrame(weekly),
-            use_container_width=True
+        report = (
+            "WEEKLY REVENUE DIGEST\n"
+            "========================\n"
+            f"Period: {start} to {end}\n"
+            f"Total invoices: {len(df)}\n"
+            f"Valid invoices in period: {len(weekly)}\n"
+            f"Paid invoices: {len(paid)}\n"
+            f"Pending invoices: {len(pending)}\n"
+            f"Rejected invoices: {len(rejected)}\n"
+            f"Duplicate invoices: {duplicates}\n"
+            f"Total revenue: Rs. {revenue:,.2f}\n"
+            f"Average invoice: Rs. {average:,.2f}\n"
+            "\nCUSTOMER REVENUE\n"
         )
 
-        st.subheader("Rejected Invoices")
-        st.dataframe(
-            pd.DataFrame(rejected),
-            use_container_width=True
+        for name, amount in customers.items():
+            report += f"{name}: Rs. {amount:,.2f}\n"
+
+        report += "\nREJECTED INVOICES\n"
+
+        for item in rejected:
+            report += (
+                f"{item['invoice_id']}: "
+                f"{item['reason']}\n"
+            )
+
+        success = False
+
+        for attempt in range(1, 4):
+            try:
+                if request.form.get("failure") and attempt == 1:
+                    raise ConnectionError(
+                        "Simulated temporary failure"
+                    )
+
+                report_output = report.encode("utf-8").decode("utf-8")
+                log(f"Report generated on attempt {attempt}")
+                success = True
+                break
+
+            except Exception as error:
+                log(f"Attempt {attempt} failed: {error}")
+
+        if not success:
+            raise RuntimeError("Report generation failed after retries")
+
+        log("Automation completed successfully")
+
+        valid_df = pd.DataFrame(weekly, columns=COLUMNS)
+
+        rejected_df = pd.DataFrame(
+            rejected,
+            columns=["invoice_id", "customer", "reason"]
         )
 
-        st.subheader("Generated Revenue Report")
+        downloads = {
+            "report": {
+                "name": "revenue_report.txt",
+                "type": "text/plain",
+                "content": report_output
+            },
+            "summary": {
+                "name": "revenue_summary.json",
+                "type": "application/json",
+                "content": json.dumps(summary, indent=4)
+            },
+            "rejected": {
+                "name": "rejected_invoices.csv",
+                "type": "text/csv",
+                "content": rejected_df.to_csv(index=False)
+            },
+            "processed": {
+                "name": "processed_invoices.csv",
+                "type": "text/csv",
+                "content": valid_df.to_csv(index=False)
+            },
+            "logs": {
+                "name": "automation.log",
+                "type": "text/plain",
+                "content": "\n".join(logs)
+            }
+        }
 
-        st.text(report_text)
-
-        st.download_button(
-            "⬇ Download Revenue Report",
-            report_text,
-            file_name="revenue_report.txt"
-        )
-
-        st.download_button(
-            "⬇ Download Revenue Summary JSON",
-            json.dumps(summary, indent=4),
-            file_name="revenue_summary.json"
-        )
-
-        st.download_button(
-            "⬇ Download Rejected Invoices CSV",
-            pd.DataFrame(rejected).to_csv(index=False),
-            file_name="rejected_invoices.csv"
-        )
-
-        # ---------------- HUMAN APPROVAL ----------------
-
-        st.divider()
-        st.subheader("Human Approval Gate")
-
-        st.warning(
-            "Report is ready. No external action will be performed."
-        )
-
-        approved = st.checkbox(
-            "I have reviewed and approve this report."
-        )
-
-        if approved:
-            st.success("Human approval recorded.")
-            logger.info("Human approval recorded")
-        else:
-            st.info("Awaiting human approval.")
-
-        st.caption(
-            "Approval is recorded only in this app session. "
-            "No external action or company integration is connected."
+        context.update(
+            result={
+                "revenue": f"{revenue:,.2f}",
+                "paid": len(paid),
+                "pending": len(pending),
+                "rejected": len(rejected)
+            },
+            customers=customers,
+            maximum=max(customers.values(), default=1),
+            source_table=df.to_html(index=False),
+            valid_table=valid_df.to_html(index=False),
+            rejected_table=rejected_df.to_html(index=False),
+            report=report_output,
+            logs="\n".join(logs),
+            downloads=downloads
         )
 
     except Exception as error:
-        logger.exception("Automation failed")
-        st.error(f"Automation failed: {error}")
+        context["error"] = str(error)
 
-st.divider()
-st.caption("Weekly Revenue Digest | Python + Pandas + Streamlit")
+    return render_template_string(HTML, **context)
+
+
+if __name__ == "__main__":
+    app.run()
